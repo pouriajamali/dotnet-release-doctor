@@ -1,5 +1,7 @@
 # .NET Release Doctor
 
+Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 Inspect an extracted **framework-dependent** .NET application directory without
 starting its entry assembly, apphost or scripts. Get declared framework versions,
 observed architecture/RID inconsistencies and an optional file-inventory comparison
@@ -9,6 +11,13 @@ or a verdict that an application is safe or will start.
 Preview channel: **v0.1.0-preview.2**. [Downloads](https://github.com/pouriajamali/dotnet-release-doctor/releases/tag/v0.1.0-preview.2)
 and [signature verification](PROVENANCE.md). A missing release or checksum signature
 is an incomplete publication; do not bypass verification.
+
+**Static inspection**
+
+```mermaid
+flowchart LR
+    A["Extracted application"] --> B["Framework and RID declarations"] --> C["Compare available files"] --> D["JSON and text reports"]
+```
 
 ## .NET 10 LTS servicing
 
@@ -174,7 +183,7 @@ provenance guide are reused with attribution in [NOTICE](NOTICE.md). No private,
 shared, employer or customer source/contracts/data are included. No hosted service,
 deployment, trading, account connection, package installation or repair is provided.
 
-[CI resource policy](docs/CI-POLICY.md): documentation-only changes get real lightweight document/pipeline checks; source, tag and manual runs retain native validation. Published runtime tags and release assets remain unchanged.
+[CI resource policy](docs/CI-POLICY.md): the workflow definition separates documentation checks from native validation. GitHub Actions is disabled. Published runtime tags and release assets remain unchanged.
 
 ## Source readability
 
