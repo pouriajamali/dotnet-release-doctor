@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 
 namespace ReleaseDoctor;
@@ -135,16 +134,7 @@ internal static class Inspection
                 if (File.ReadAllText(Path.Combine(output, ".doctor-owned")) != token)
                     throw new Problem("OUTPUT_OWNERSHIP_CHANGED");
                 string plain = ".NET Release Doctor — selected static checks only\n" + $"Outcome: {report.Outcome}; complete: {report.Complete}; exit: {report.ExitCode}; code: {report.Reason}\n" + "Input provenance: UNVERIFIED; installed runtime: NOT_CHECKED; target startup: NOT_EXECUTED; safety: NOT_ASSESSED\n" + string.Join("\n", report.Frameworks.Select(f => $"Declared framework: {f.Name}; declared version: {f.DeclaredVersion}; roll-forward: {f.RollForward} (not resolved)")) + "\n" + string.Join("\n", report.Checks.Select(c => $"{c.Id}: {c.Status} / {c.Code}")) + "\n";
-                static void Fresh(string path, string content)
-                {
-                    using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
-                    stream.Write(Encoding.UTF8.GetBytes(content));
-                }
-
-                Fresh(Path.Combine(output, "report.txt.pending"), plain);
-                Fresh(Path.Combine(output, "summary.json.pending"), JsonSerializer.Serialize(report, Contract.Json) + "\n");
-                File.Move(Path.Combine(output, "report.txt.pending"), Path.Combine(output, "report.txt"));
-                File.Move(Path.Combine(output, "summary.json.pending"), Path.Combine(output, "summary.json"));
+                ReportFiles.Write(output, plain, JsonSerializer.Serialize(report, Contract.Json) + "\n");
             }
             catch (Exception e)when (e is IOException or UnauthorizedAccessException or Problem)
             {

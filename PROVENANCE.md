@@ -1,5 +1,27 @@
 # Verify release provenance
 
+## Preview.3 source release
+
+Preview.3 uses the current release SSH key for the signed commit, annotated tag
+and detached signature for `SHA256SUMS.txt`. Its ED25519 fingerprint is
+`SHA256:bfGqkoLmdzHUZUsipITz8XS/0jb7dx0Yn8NgVAQk8SI`. Confirm the current key
+through a trusted maintainer channel before adding it to your allowed signers.
+The tracked public key and the detailed commands below apply to the historical
+preview.2 assets.
+
+For preview.3, check the commit and annotated tag on the
+[release page](https://github.com/pouriajamali/dotnet-release-doctor/releases/tag/v0.1.0-preview.3).
+Download the source ZIP, checksum and detached checksum signature. Once you
+have pinned the current key to the `pouriajamali` principal in your allowed
+signers, verify the checksum signature before checking the archive hash:
+
+```sh
+ssh-keygen -Y verify -f allowed-signers -I pouriajamali -n file -s SHA256SUMS.txt.sig < SHA256SUMS.txt
+sha256sum --check --strict SHA256SUMS.txt
+```
+
+## Preview.2 executable bundles
+
 This repository publishes the portfolio's public SSH signing key in
 [SIGNING-PUBLIC-KEY.pub](SIGNING-PUBLIC-KEY.pub). The expected ED25519 fingerprint is:
 

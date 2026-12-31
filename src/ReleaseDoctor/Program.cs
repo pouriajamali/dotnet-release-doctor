@@ -9,7 +9,7 @@ internal static class Program
         {
             if (args.Length == 1 && args[0] == "--version")
             {
-                Console.WriteLine(".NET Release Doctor 0.1.0-preview.2");
+                Console.WriteLine($".NET Release Doctor {Contract.ToolVersion}");
                 return 0;
             }
 
@@ -22,6 +22,27 @@ internal static class Program
                 Console.WriteLine(JsonSerializer.Serialize(Metadata.Read(entry), Contract.Json));
                 return 0;
             }
+
+            if (args.Length > 0 && args[0] == "compare")
+            {
+                var comparison = new ComparisonReport { Reason = "CLI_INVALID" };
+                if (args.Length == 8)
+                {
+                    var (entry, comparisonRid) = (args[4], args[6]) switch
+                    {
+                        ("--entry", "--rid") => (args[5], args[7]),
+                        ("--rid", "--entry") => (args[7], args[5]),
+                        _ => (null, null)
+                    };
+                    if (entry is not null && comparisonRid is not null)
+                        comparison = Comparison.Run(args[1], args[2], args[3], entry, comparisonRid);
+                }
+                Console.WriteLine(JsonSerializer.Serialize(comparison, Contract.Json));
+                return comparison.ExitCode;
+            }
+
+            if (args.Length == 2 && args[0] == "demo-compare")
+                return Demo.Compare(args[1]);
 
             if (args.Length == 2 && args[0] == "demo")
                 return await Demo.Run(args[1]);

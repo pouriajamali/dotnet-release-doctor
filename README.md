@@ -2,26 +2,52 @@
 
 Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Inspect an extracted **framework-dependent** .NET application directory without
-starting its entry assembly, apphost or scripts. Get declared framework versions,
-observed architecture/RID inconsistencies and an optional file-inventory comparison
-as JSON and a plain text report. This is a static check, not a runtime installer
-or a verdict that an application is safe or will start.
+Review a trusted .NET application's build before handing it to someone else.
+Release Doctor inspects a single extracted **framework-dependent** package or
+compares two successive packages, without running the target. It reports which
+runtime declarations, dependency versions and files changed in JSON and plain text.
 
-Preview channel: **v0.1.0-preview.2**. [Downloads](https://github.com/pouriajamali/dotnet-release-doctor/releases/tag/v0.1.0-preview.2)
-and [signature verification](PROVENANCE.md). A missing release or checksum signature
-is an incomplete publication; do not bypass verification.
+**Current source preview** [v0.1.0-preview.3](https://github.com/pouriajamali/dotnet-release-doctor/releases/tag/v0.1.0-preview.3)
+· [Upgrade and comparison guide](docs/COMPARISON.md) · [Release verification](PROVENANCE.md)
 
-**Static inspection**
+**Earlier executable bundles** [v0.1.0-preview.2](https://github.com/pouriajamali/dotnet-release-doctor/releases/tag/v0.1.0-preview.2)
+and [v0.1.0-preview.1](https://github.com/pouriajamali/dotnet-release-doctor/releases/tag/v0.1.0-preview.1).
+Those previews provide the historical Windows x64 and Linux x64 bundles.
+Preview.3 distributes the source and its signed checksum.
 
 ```mermaid
 flowchart LR
-    A["Extracted application"] --> B["Framework and RID declarations"] --> C["Compare available files"] --> D["JSON and text reports"]
+    B["Baseline extracted package"] --> C["Static comparison"]
+    N["Current extracted package"] --> C
+    C --> D["Framework declarations"]
+    C --> E["Selected dependency versions"]
+    C --> F["File paths and SHA-256"]
+    D --> R["Text and JSON change report"]
+    E --> R
+    F --> R
 ```
 
-## .NET 10 LTS servicing
+## Quickstart from source
 
-This preview uses .NET runtime 10.0.15 and SDK 10.0.404. See
+Extract the preview.3 source ZIP and open its root with .NET SDK **10.0.404**
+available. Choose a fresh output directory and run:
+
+```powershell
+dotnet run --project src/ReleaseDoctor -c Release -- --version
+dotnet run --project src/ReleaseDoctor -c Release -- demo-compare "comparison demo"
+```
+
+The demo generates two synthetic packages and writes
+`comparison demo/report/report.txt` and `comparison demo/report/summary.json`.
+Expect exit `0`, outcome `changed`, and the separate codes
+`FRAMEWORK_VERSION_CHANGED`, `FILE_REMOVED` and `DEPENDENCY_VERSION_CHANGED`.
+Use the [comparison guide](docs/COMPARISON.md) for your own trusted builds.
+Successful comparison describes static differences. Startup, installed
+runtimes, resolution, input provenance and safety remain outside that result.
+
+## Earlier focused inspection bundles
+
+The frozen preview.2 bundles use .NET runtime 10.0.15 and SDK 10.0.404. See
 [servicing release notes and host limitations](docs/RELEASE-v0.1.0-preview.2.md).
 The FDD target scope, report/check semantics and source-only M1 companion are
 unchanged. Static PASS remains unrelated to startup, runtime resolution or safety.
@@ -30,7 +56,7 @@ SDK 10.0.403; do not invoke it to reproduce this servicing build. Use the pinned
 SDK and the local commands below. Missing release assets or signed checksums mean
 publication is incomplete.
 
-## Start with the synthetic demo
+### Preview.2 synthetic inspection demo
 
 Extract the complete bundle and keep its files together. The doctor itself is
 self-contained; no installed .NET SDK/runtime is required. Native OS libraries
@@ -187,6 +213,6 @@ deployment, trading, account connection, package installation or repair is provi
 
 ## Source readability
 
-The earlier readability update expanded compact C# layout for review. The published preview links identify its frozen runtime release. Formatting preserves complete syntax, token text and values, comments and directives; it does not introduce a runtime behavior or performance claim.
+The earlier readability update expanded compact C# layout for review. The preview.1 and preview.2 links identify their frozen runtime releases. Formatting preserves complete syntax, token text and values, comments and directives; it does not introduce a runtime behavior or performance claim.
 
 To reproduce a published package, use its exact original runtime source: [v0.1.0-preview.1 source](https://github.com/pouriajamali/dotnet-release-doctor/tree/33d1c733c1a2d8bd940f42809536d42cb284477e) (`33d1c733c1a2d8bd940f42809536d42cb284477e`). Later `main` layout is reviewed separately from those frozen release commits.

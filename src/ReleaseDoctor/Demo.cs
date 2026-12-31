@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace ReleaseDoctor;
 internal static class Demo
@@ -19,14 +20,50 @@ internal static class Demo
         File.WriteAllText(Path.Combine(folder, "BUILD-MANIFEST.json"), JsonSerializer.Serialize(new { files }, Contract.Json));
     }
 
-    public static async Task<int> Run(string destination)
+    internal static int Compare(string destination)
+    {
+        string root = FreshRoot(destination, "synthetic-comparison-demo-v1");
+        string rid = OperatingSystem.IsWindows() ? "win-x64" : "linux-x64";
+        string baseline = Path.Combine(root, "baseline"), current = Path.Combine(root, "current");
+        Fixture(baseline, typeof(Demo).Assembly.Location, rid);
+        Fixture(current, typeof(Demo).Assembly.Location, rid);
+        AddDemoDependency(baseline, "1.0.0");
+        AddDemoDependency(current, "2.0.0");
+        string config = Path.Combine(current, "Sample.runtimeconfig.json");
+        File.WriteAllText(config, File.ReadAllText(config).Replace("10.0.15", "10.0.16", StringComparison.Ordinal));
+        File.WriteAllText(Path.Combine(baseline, "legacy.txt"), "Synthetic file removed in the next package.");
+        File.WriteAllText(Path.Combine(current, "new.txt"), "Synthetic file introduced in the next package.");
+
+        var result = Comparison.Run(baseline, current, Path.Combine(root, "report"), "Sample.dll", rid);
+        Console.WriteLine(JsonSerializer.Serialize(result, Contract.Json));
+        return result.ExitCode;
+    }
+
+    private static void AddDemoDependency(string folder, string version)
+    {
+        string path = Path.Combine(folder, "Sample.deps.json");
+        var deps = JsonNode.Parse(File.ReadAllText(path))!;
+        string target = deps["runtimeTarget"]!["name"]!.GetValue<string>();
+        string identity = "Synthetic.Library/" + version;
+        deps["targets"]![target]![identity] = new JsonObject();
+        deps["libraries"]![identity] = new JsonObject { ["type"] = "package" };
+        File.WriteAllText(path, deps.ToJsonString());
+    }
+
+    private static string FreshRoot(string destination, string version)
     {
         string root = Snapshot.Normalize(destination);
         if (Directory.Exists(root) || File.Exists(root))
             throw new Problem("OUTPUT_EXISTS");
         Directory.CreateDirectory(root);
-        using (var marker = new FileStream(Path.Combine(root, ".doctor-demo-owned"), FileMode.CreateNew, FileAccess.Write))
-            marker.Write(Contract.Utf8("synthetic-demo-v1"));
+        using var marker = new FileStream(Path.Combine(root, ".doctor-demo-owned"), FileMode.CreateNew, FileAccess.Write);
+        marker.Write(Contract.Utf8(version));
+        return root;
+    }
+
+    public static async Task<int> Run(string destination)
+    {
+        string root = FreshRoot(destination, "synthetic-demo-v1");
         string rid = OperatingSystem.IsWindows() ? "win-x64" : "linux-x64";
         bool all = true;
         foreach (var(name, expected)in new[]

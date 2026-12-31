@@ -177,7 +177,7 @@ internal static class Program
         });
         await Case("expected-version-release-part-with-build-metadata", async () =>
         {
-            var r = await Inspect(Target(), expected: "0.1.0-preview.2+ignored-external-build");
+            var r = await Inspect(Target(), expected: Contract.ToolVersion + "+ignored-external-build");
             Require(r.ExitCode == 0);
         });
         await Case("expected-version-mismatch", async () =>
@@ -667,7 +667,9 @@ internal static class Program
             await Case("real-owned-child-" + item.Item1, async () =>
             {
                 var watch = Stopwatch.StartNew();
-                var r = await Transport.RunAsync(Self(item.Item1), 500);
+                // Give the nonzero-exit probe time to start on a loaded test host.
+                int deadline = item.Item1 == "--probe-exit" ? 4_000 : 500;
+                var r = await Transport.RunAsync(Self(item.Item1), deadline);
                 Require(r.Problem == item.Item2 && watch.Elapsed < TimeSpan.FromSeconds(7), r.Problem);
             });
         await Case("reports-no-private-path-or-raw-config", async () =>

@@ -14,7 +14,7 @@ internal sealed record FrameworkRequirement(string Name, string DeclaredVersion,
 internal sealed class Report
 {
     public string Schema { get; set; } = "release-doctor-report-v1";
-    public string ToolVersion { get; set; } = "0.1.0-preview.2";
+    public string ToolVersion { get; set; } = Contract.ToolVersion;
     public string Rid { get; set; } = "";
     public bool Complete { get; set; }
     public string Outcome { get; set; } = "incomplete";
@@ -37,6 +37,7 @@ internal sealed class Report
 
 internal static partial class Contract
 {
+    internal const string ToolVersion = "0.1.0-preview.3";
     public static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

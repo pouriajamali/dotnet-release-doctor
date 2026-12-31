@@ -63,7 +63,12 @@ internal static class StaticChecks
     public static void Deps(byte[] bytes, string entry, string rid)
     {
         using var d = Contract.ParseJson(bytes);
-        var root = Contract.Object(d.RootElement);
+        DepsTarget(d.RootElement, entry, rid);
+    }
+
+    internal static (string Name, JsonElement Target) DepsTarget(JsonElement document, string entry, string rid)
+    {
+        var root = Contract.Object(document);
         string name = Contract.Text(Contract.Required(Contract.Required(root, "runtimeTarget"), "name"));
         if (!Regex.IsMatch(name, @"\A\.NETCoreApp,Version=v[0-9]{1,3}\.[0-9]{1,3}(?:/(?:win-x64|linux-x64))?\z"))
             throw new Problem("DEPS_TARGET_UNSUPPORTED");
@@ -89,6 +94,7 @@ internal static class StaticChecks
 
         if (!found)
             throw new Problem("ENTRY_RUNTIME_ASSET_MISSING", true);
+        return (name, target);
     }
 
     public static int NativeHeaders(Snapshot snapshot, string rid)
